@@ -1,0 +1,14 @@
+
+
+.container {
+  font-style:inherit;
+  font-weight: 700;
+}
+.card-header {
+  background-color: pink;
+}
+.card-body {
+  background-color: rgb(165, 165, 209);
+}
+
+
