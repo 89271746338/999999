@@ -55,27 +55,6 @@ const personGenerator = {
     }`,
 
 
-    surnameFemaleJson: `{  
-        "count": 16,
-        "list": {
-            "id_1": "Иванова",
-            "id_2": "Смирнова",
-            "id_3": "Кузнецова",
-            "id_4": "Васильева",
-            "id_5": "Петрова",
-            "id_6": "Михайлова",
-            "id_7": "Новикова",
-            "id_8": "Федорова",
-            "id_9": "Кравцова",
-            "id_10": "Николаева",
-            "id_11": "Семёнова",
-            "id_12": "Славина",
-            "id_13": "Степанова",
-            "id_14": "Павлова",
-            "id_15": "Александрова",
-            "id_16": "Морозова"
-        }
-    }`,
 
     firstNameFemaleJson: `{
         "count": 10,
@@ -137,11 +116,13 @@ const personGenerator = {
             : this.randomValue(this.firstNameFemaleJson);
     },
 
-    randomSurname: function() {
-        return this.person.gender === this.GENDER_MALE
-            ? this.randomValue(this.surnameJson)
-            : this.randomValue(this.surnameFemaleJson);
-    },
+   randomSurname: function() {
+    const maleSurname = this.randomValue(this.surnameJson);
+    if (this.person.gender === this.GENDER_FEMALE) {
+        return maleSurname + 'а';
+    }
+    return maleSurname;
+},
 
     randomPatronymic: function() {
         const maleName = this.randomValue(this.firstNameMaleJson);
