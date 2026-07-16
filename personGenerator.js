@@ -36,21 +36,7 @@ const personGenerator = {
         }
     }`,
 
-     firstPatronymicMaleJson: `{
-        "count": 10,
-        "list": { 
-            "id_1": "Александрович",
-            "id_2": "Степановнович",
-            "id_3": "Витальевич",
-            "id_4": "Николаевич",
-            "id_5": "Дмитриевич",
-            "id_6": "Юрьевич",
-            "id_7": "Алексеевич",
-            "id_8": "Иванович",
-            "id_9": "Евгеньевич",
-            "id_10": "Анатольевич"
-        }
-    }`,
+   
     maleProfessionJson: `{
     "count": 10,
     "list": {
@@ -60,7 +46,7 @@ const personGenerator = {
             "id_4": "Программист",
             "id_5": "Учитель",
             "id_6": "Юрист",
-            "id_7": "Машенист",
+            "id_7": "Машинист",
             "id_8": "Врач",
             "id_9": "Флорист",
             "id_10": "Сварщик"
@@ -107,21 +93,7 @@ const personGenerator = {
         }
     }`,
 
-     firstPatronymicFemaleJson: `{
-        "count": 10,
-        "list": { 
-            "id_1": "Александровна",
-            "id_2": "Степановна",
-            "id_3": "Витальевна",
-            "id_4": "Николаевна",
-            "id_5": "Дмитриевна",
-            "id_6": "Юрьевна",
-            "id_7": "Алексеевна",
-            "id_8": "Ивановна",
-            "id_9": "Евгеньевна",
-            "id_10": "Анатольевна"
-        }
-    }`,
+     
 
      femaleProfessionJson: `{
     "count": 10,
@@ -132,7 +104,7 @@ const personGenerator = {
             "id_4": "Модель",
             "id_5": "Учительница",
             "id_6": "Юрист",
-            "id_7": "Машенистка",
+            "id_7": "Машинистка",
             "id_8": "Врач",
             "id_9": "Флорист",
             "id_10": "Дизайнер"
@@ -145,47 +117,85 @@ const personGenerator = {
     GENDER_MALE: 'Мужчина',
     GENDER_FEMALE: 'Женщина',
 
-  randomIntNumber: function(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-},
-
+    randomIntNumber: function(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    },
 
     randomValue: function(json) {
         const obj = JSON.parse(json);
-        const prop = `id_${this.randomIntNumber(obj.count, 1)}`;  
+        const prop = `id_${this.randomIntNumber(obj.count, 1)}`;
         return obj.list[prop];
     },
 
-  randomGender: function() {
-    return this.randomIntNumber(0, 1) > 0.5 ? this.GENDER_MALE : this.GENDER_FEMALE;
-},
+    randomGender: function() {
+        return this.randomIntNumber(0, 1) > 0.5 ? this.GENDER_MALE : this.GENDER_FEMALE;
+    },
 
     randomFirstName: function() {
         return this.person.gender === this.GENDER_MALE
-         ? this.randomValue(this.firstNameMaleJson)
-         : this.randomValue(this.firstNameFemaleJson);
-
+            ? this.randomValue(this.firstNameMaleJson)
+            : this.randomValue(this.firstNameFemaleJson);
     },
 
-
-     randomSurname: function() {
+    randomSurname: function() {
         return this.person.gender === this.GENDER_MALE
-        ? this.randomValue(this.surnameJson)
-        : this.randomValue(this.surnameFemaleJson);
-
+            ? this.randomValue(this.surnameJson)
+            : this.randomValue(this.surnameFemaleJson);
     },
 
     randomPatronymic: function() {
-       return this.person.gender === this.GENDER_MALE
-       ? this.randomValue(this.firstPatronymicMaleJson)
-       : this.randomValue(this.firstPatronymicFemaleJson);
+        const maleName = this.randomValue(this.firstNameMaleJson);
+        let base = maleName;
+        let suffix = '';
+
+       
+        if (maleName.endsWith('ий')) {
+            base = maleName.slice(0, -2) + 'ь';
+            suffix = 'евич';
+        }
+     
+        else if (maleName.endsWith('ей')) {
+            base = maleName.slice(0, -2);
+            suffix = 'евич';
+        }
+     
+        else if (maleName.endsWith('а')) {
+            base = maleName.slice(0, -1);
+            if (maleName === 'Никита') {
+                suffix = 'ич';
+            } else {
+                suffix = 'ович';
+            }
+        }
+       
+        else if (maleName.endsWith('ь')) {
+            base = maleName.slice(0, -1);
+            suffix = 'евич';
+        }
+       
+        else {
+            suffix = 'ович';
+        }
+
+        const malePatronymic = base + suffix;
+        let femalePatronymic = malePatronymic;
+
+       
+        if (malePatronymic.endsWith('ич')) {
+            
+            femalePatronymic = malePatronymic.slice(0, -2) + 'на';
+        } else {
+            
+            femalePatronymic = malePatronymic.replace('ич', 'на');
+        }
+
+        return this.person.gender === this.GENDER_MALE ? malePatronymic : femalePatronymic;
     },
 
-  
     randomProfession: function() {
-     return this.person.gender === this.GENDER_MALE
-     ? this.randomValue(this.maleProfessionJson)
-     : this.randomValue(this.femaleProfessionJson);
+        return this.person.gender === this.GENDER_MALE
+            ? this.randomValue(this.maleProfessionJson)
+            : this.randomValue(this.femaleProfessionJson);
     },
 
     randomBirthDate: function() {
@@ -204,15 +214,14 @@ const personGenerator = {
         return `${day} ${months[month - 1]} ${year} года`;
     },
 
-
-    getPerson: function () {
+    getPerson: function() {
         this.person = {};
         this.person.gender = this.randomGender();
         this.person.firstName = this.randomFirstName();
         this.person.surname = this.randomSurname();
         this.person.patronymic = this.randomPatronymic();
         this.person.profession = this.randomProfession();
-        this.person.birthDate = this.randomBirthDate();  
+        this.person.birthDate = this.randomBirthDate();
         return this.person;
     }
-}
+};
